@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LectureNotes AI — Convert Lectures to Structured Notes</title>
+  <meta name="description" content="Upload or record lecture audio and convert it to structured, AI-powered study notes instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 110 18A9 9 0 0112 3zm0 2a7 7 0 100 14A7 7 0 0012 5zm-1 9V8h2v6h-2zm0 2h2v2h-2v-2z" fill="currentColor"/></svg>
+      </div>
+      <span class="logo-text">LectureNotes <em>AI</em></span>
+    </div>
+    <div class="nav-right">
+      <div id="apiBadge" class="api-badge badge-demo">Demo Mode</div>
+      <button id="themeToggle" class="theme-btn" title="Toggle dark/light mode" onclick="toggleTheme()">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none"><path d="M12 3v1m0 16v1M4.22 4.22l.71.71m12.73 12.73.71.71M3 12h1m16 0h1M4.22 19.78l.71-.71M18.95 5.05l-.71.71" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-chip">✨ AI-Powered Study Tool</span>
+    <h1 class="hero-title">Turn Any Lecture Into<br /><span class="gradient-text">Smart Study Notes</span></h1>
+    <p class="hero-sub">Record your voice, upload an audio/video file, or paste a transcript — our AI extracts key points, definitions, summaries &amp; study questions instantly.</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-pill">⚡ Instant Summary</div>
+    <div class="stat-pill">🎯 Key Points</div>
+    <div class="stat-pill">📖 Definitions</div>
+    <div class="stat-pill">❓ Study Questions</div>
+  </div>
+</section>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="container">
+
+  <!-- ── INPUT CARD ── -->
+  <section class="card input-card" id="inputCard">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" id="tabRecord" onclick="switchTab('record')">🎙️ Record</button>
+      <button class="tab" id="tabUpload" onclick="switchTab('upload')">📁 Upload File</button>
+      <button class="tab" id="tabPaste"  onclick="switchTab('paste')">📋 Paste Text</button>
+    </div>
+
+    <!-- ── RECORD PANEL ── -->
+    <div class="panel" id="panelRecord">
+      <div class="mic-area">
+        <button class="mic-btn" id="micBtn" onclick="toggleRecording()">
+          <svg id="micIcon" viewBox="0 0 24 24" fill="none">
+            <path d="M12 1a4 4 0 014 4v6a4 4 0 01-8 0V5a4 4 0 014-4zm0 2a2 2 0 00-2 2v6a2 2 0 004 0V5a2 2 0 00-2-2zm-7 9h2a5 5 0 0010 0h2a7 7 0 01-6 6.93V21h4v2H9v-2h4v-2.07A7 7 0 015 12z" fill="currentColor"/>
+          </svg>
+          <div class="mic-rings hidden" id="micRings">
+            <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+          </div>
+        </button>
+        <p id="micStatus" class="mic-status">Click microphone to start recording</p>
+        <div class="rec-timer hidden" id="recTimer"><span class="rec-dot"></span><span id="timerDisplay">00:00</span></div>
+      </div>
+      <div class="transcript-box">
+        <div class="transcript-header">
+          <span>Live Transcript</span>
+          <button class="btn-ghost" onclick="clearTranscript()">Clear</button>
+        </div>
+        <textarea id="transcriptArea" class="transcript-ta" placeholder="Your speech will appear here as you speak…" readonly></textarea>
+        <div class="char-count" id="recordCharCount">0 words</div>
+      </div>
+    </div>
+
+    <!-- ── UPLOAD PANEL ── -->
+    <div class="panel hidden" id="panelUpload">
+      <div class="drop-zone" id="dropZone"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDrop(event)"
+           onclick="document.getElementById('fileInput').click()">
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M19 13v6H5v-6H3v6a2 2 0 002 2h14a2 2 0 002-2v-6h-2zm-6 .17l2.59-2.58L17 12l-5 5-5-5 1.41-1.41L11 13.17V3h2v10.17z" fill="currentColor"/></svg>
+        </div>
+        <p class="drop-title">Drag &amp; drop your lecture file here</p>
+        <p class="drop-sub">or click to browse &mdash; MP3, WAV, MP4, WebM, OGG (max 50 MB)</p>
+        <input type="file" id="fileInput" accept="audio/*,video/*" class="hidden" onchange="handleFileSelect(event)" />
+        <button class="btn-outline" onclick="event.stopPropagation(); document.getElementById('fileInput').click()">Choose File</button>
+      </div>
+      <div class="file-preview hidden" id="filePreview">
+        <div class="file-info">
+          <div class="file-icon">🎵</div>
+          <div class="file-meta">
+            <span id="fileName" class="file-name"></span>
+            <span id="fileSize" class="file-size"></span>
+          </div>
+          <button class="btn-ghost" onclick="removeFile()">✕</button>
+        </div>
+        <div id="uploadProgress" class="upload-progress hidden">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <span id="progressLabel">Uploading…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PASTE PANEL ── -->
+    <div class="panel hidden" id="panelPaste">
+      <label class="paste-label">Paste your lecture transcript or notes:</label>
+      <textarea id="pasteArea" class="paste-ta"
+        placeholder="Paste lecture content here…&#10;&#10;Example: 'Today we explore machine learning fundamentals. Machine learning is a subset of AI that enables systems to automatically learn patterns from data without being explicitly programmed…'"
+        oninput="updatePasteCount()"></textarea>
+      <div class="paste-footer">
+        <span id="pasteWordCount" class="word-count">0 words</span>
+        <button class="btn-ghost" onclick="clearPaste()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Generate Button -->
+    <div class="generate-row">
+      <button class="btn-generate" id="generateBtn" onclick="generateNotes()">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M19 3H5c-1.1 0-2 .9-2 2v14l4-4h12c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 9H7v-2h7v2zm3-4H7V6h10v2z" fill="currentColor"/></svg>
+        Generate Notes
+      </button>
+      <span class="generate-hint">AI will extract summary, key points, definitions &amp; more</span>
+    </div>
+  </section>
+
+  <!-- ── LOADING ── -->
+  <div id="loadingSection" class="loading-section hidden">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <h3 class="loading-title">Analyzing your lecture…</h3>
+      <div class="loading-steps">
+        <div class="load-step" id="ls1">📝 Processing transcript</div>
+        <div class="load-step" id="ls2">🧠 Extracting key points</div>
+        <div class="load-step" id="ls3">📚 Generating notes</div>
+        <div class="load-step" id="ls4">✅ Finishing up</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── NOTES OUTPUT ── -->
+  <section id="notesSection" class="notes-section hidden">
+
+    <div class="notes-topbar">
+      <div class="notes-title-row">
+        <h2 id="notesTitle" class="notes-main-title">Lecture Notes</h2>
+        <span class="ai-badge">AI Generated</span>
+      </div>
+      <div class="notes-actions">
+        <button class="btn-action" onclick="copyAllNotes()" title="Copy all notes">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/></svg>
+          Copy
+        </button>
+        <button class="btn-action" onclick="downloadTXT()" title="Download as TXT">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z" fill="currentColor"/></svg>
+          TXT
+        </button>
+        <button class="btn-action" onclick="downloadPDF()" title="Download as PDF">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z" fill="currentColor"/></svg>
+          PDF
+        </button>
+        <button class="btn-action btn-reset" onclick="resetApp()" title="Start over">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z" fill="currentColor"/></svg>
+          New
+        </button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="note-card summary-card">
+      <div class="note-card-hdr"><span class="note-emoji">📋</span><h3>Summary</h3></div>
+      <p id="summaryText" class="summary-body"></p>
+    </div>
+
+    <!-- Key Points + Concepts -->
+    <div class="two-col">
+      <div class="note-card">
+        <div class="note-card-hdr"><span class="note-emoji">🎯</span><h3>Key Points</h3></div>
+        <ul id="keyPointsList" class="bullet-list"></ul>
+      </div>
+      <div class="note-card">
+        <div class="note-card-hdr"><span class="note-emoji">💡</span><h3>Important Concepts</h3></div>
+        <div id="conceptsTags" class="tags"></div>
+      </div>
+    </div>
+
+    <!-- Definitions -->
+    <div class="note-card" id="defsCard">
+      <div class="note-card-hdr"><span class="note-emoji">📖</span><h3>Definitions &amp; Terminology</h3></div>
+      <div id="defsList" class="defs-grid"></div>
+    </div>
+
+    <!-- Study Questions + Action Items -->
+    <div class="two-col">
+      <div class="note-card">
+        <div class="note-card-hdr"><span class="note-emoji">❓</span><h3>Study Questions</h3></div>
+        <ol id="questionsList" class="numbered-list"></ol>
+      </div>
+      <div class="note-card">
+        <div class="note-card-hdr"><span class="note-emoji">✅</span><h3>Action Items</h3></div>
+        <ul id="actionsList" class="check-list"></ul>
+      </div>
+    </div>
+
+    <!-- Full Transcript (collapsible) -->
+    <div class="note-card transcript-card">
+      <div class="note-card-hdr collapsible-hdr" onclick="toggleTranscriptView()">
+        <div style="display:flex;align-items:center;gap:10px"><span class="note-emoji">📝</span><h3>Full Transcript</h3></div>
+        <svg id="transcriptChevron" viewBox="0 0 24 24" fill="none" style="width:20px;transition:transform .3s"><path d="M7 10l5 5 5-5H7z" fill="currentColor"/></svg>
+      </div>
+      <div id="transcriptView" class="transcript-view hidden">
+        <p id="fullTranscriptText" class="transcript-full-text"></p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="footer">
+  <p>LectureNotes AI &mdash; Powered by Google Gemini &bull; Built for students &amp; educators</p>
+</footer>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div id="toast" class="toast hidden"><span id="toastMsg"></span></div>
+
+<script src="script.js"></script>
+</body>
+</html>
